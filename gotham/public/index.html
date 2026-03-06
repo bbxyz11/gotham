@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOTHAM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000000;--s1:#0a0a0a;--s2:#111111;--s3:#1a1a1a;--brd:#222222;--bh:#333333;--txt:#a0a0a0;--dim:#555555;--brt:#e8e8e8;--wh:#ffffff;--acc:#c8c8c8;--gold:#b8a060;--red:#c03030;--grn:#308848;--blu:#4070b0;--cyn:#409098;--amb:#b08830}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif;font-weight:400;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
+
+/* TOPBAR — ultra minimal like Palantir */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(0,0,0,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--brd);height:52px;display:flex;align-items:center;padding:0 28px}
+.topbar-logo{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.35em;text-transform:uppercase;color:var(--wh)}
+.topbar-sep{width:1px;height:20px;background:var(--brd);margin:0 20px}
+.topbar-sub{font-family:'Barlow',sans-serif;font-weight:400;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.topbar-r{margin-left:auto;display:flex;gap:16px;align-items:center}
+.topbar-st{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.08em;display:flex;align-items:center;gap:5px;color:var(--dim)}
+.dot{width:5px;height:5px;border-radius:50%}.dg{background:var(--grn);box-shadow:0 0 6px var(--grn)}.dy{background:var(--amb);box-shadow:0 0 6px var(--amb)}.dr{background:var(--red);box-shadow:0 0 6px var(--red)}
+
+.wrap{max-width:920px;margin:0 auto;padding:40px 28px 100px}
+
+/* THREAT CATEGORIES */
+.cats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:24px}
+.cat{font-family:'Barlow Condensed',sans-serif;font-size:.65rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--brd);color:var(--dim);cursor:default;transition:all .15s}
+.cat:hover{border-color:var(--bh);color:var(--txt)}.cat.ac{border-color:var(--acc);color:var(--wh);background:rgba(255,255,255,.03)}
+
+/* INPUT */
+.input-area{border:1px solid var(--brd);padding:28px;margin-bottom:24px;transition:border-color .2s}
+.input-area:focus-within{border-color:var(--acc)}
+.input-label{font-family:'Barlow Condensed',sans-serif;font-size:.6rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+textarea{width:100%;min-height:72px;background:transparent;border:none;color:var(--wh);font-family:'Barlow',sans-serif;font-size:1rem;font-weight:300;letter-spacing:.01em;line-height:1.7;resize:vertical}
+textarea:focus{outline:none}textarea::placeholder{color:var(--dim);font-weight:300}
+.input-btns{display:flex;align-items:center;gap:6px;margin-top:16px;flex-wrap:wrap}
+.btn{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:9px 20px;border:none;cursor:pointer;transition:all .15s;font-size:.65rem}
+.btn-main{background:var(--wh);color:#000}.btn-main:hover{background:var(--acc)}.btn-main:disabled{opacity:.2;cursor:not-allowed}
+.btn-ex{background:transparent;color:var(--dim);border:1px solid var(--brd);font-size:.55rem;padding:6px 12px}.btn-ex:hover{border-color:var(--bh);color:var(--txt)}
+
+/* PROGRESS */
+.prog{display:none;margin-bottom:24px;border:1px solid var(--brd);padding:16px 20px}.prog.on{display:block}
+.prog-steps{display:flex;gap:3px}
+.prog-step{flex:1;text-align:center;padding:8px 4px;border:1px solid var(--brd);transition:all .25s}
+.prog-step.a{border-color:var(--wh);background:rgba(255,255,255,.03)}.prog-step.d{border-color:var(--grn);background:rgba(48,136,72,.05)}
+.prog-step .pn{font-family:'JetBrains Mono',monospace;font-size:.45rem;color:var(--dim);letter-spacing:.1em}
+.prog-step .pl{font-family:'Barlow Condensed',sans-serif;font-size:.6rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.prog-step.a .pl{color:var(--wh)}.prog-step.d .pl{color:var(--grn)}
+.prog-stat{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--dim);margin-top:10px;text-align:center;letter-spacing:.05em}
+
+/* LOG */
+.log-sec{margin-bottom:20px}
+.log-tog{font-family:'Barlow Condensed',sans-serif;font-size:.6rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);cursor:pointer;padding:4px 0;user-select:none}.log-tog:hover{color:var(--txt)}
+.log-body{display:none;background:var(--s1);border:1px solid var(--brd);padding:14px;font-family:'JetBrains Mono',monospace;font-size:.58rem;line-height:1.85;max-height:220px;overflow-y:auto;color:var(--dim);margin-top:6px}.log-body.op{display:block}
+
+/* RESULT */
+.result{display:none;animation:fadeIn .5s ease}.result.v{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Verdict */
+.verdict{border:1px solid var(--brd);padding:24px 28px;margin-bottom:16px;display:flex;align-items:flex-start;gap:16px}
+.verdict-ic{font-size:1.6rem;line-height:1;margin-top:2px}
+.verdict-body{flex:1}
+.verdict-body h2{font-family:'Barlow',sans-serif;font-size:1.05rem;font-weight:500;color:var(--wh);line-height:1.4;letter-spacing:.01em}
+.verdict-badge{font-family:'Barlow Condensed',sans-serif;font-size:.55rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:3px 10px;display:inline-block;margin-top:6px}
+.vb-true{border:1px solid var(--grn);color:var(--grn)}.vb-false{border:1px solid var(--red);color:var(--red)}.vb-partial{border:1px solid var(--amb);color:var(--amb)}.vb-nodata{border:1px solid var(--blu);color:var(--blu)}
+
+/* Threat tags */
+.threat-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.ttag{font-family:'Barlow Condensed',sans-serif;font-size:.55rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--brd);color:var(--dim)}
+.ttag-threat{border-color:var(--red);color:var(--red)}
+
+/* Cards */
+.card{border:1px solid var(--brd);margin-bottom:12px}
+.card-h{font-family:'Barlow Condensed',sans-serif;font-size:.55rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:12px 20px;border-bottom:1px solid var(--brd);background:var(--s1)}
+.card-b{padding:16px 20px}
+.card-b p{font-family:'Barlow',sans-serif;font-size:.84rem;font-weight:300;color:var(--txt);line-height:1.8;letter-spacing:.01em}
+
+/* Data table */
+.dt{width:100%;border-collapse:collapse}
+.dt th{font-family:'Barlow Condensed',sans-serif;font-size:.5rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--brd)}
+.dt td{font-family:'Barlow',sans-serif;font-size:.78rem;font-weight:400;padding:8px 10px;border-bottom:1px solid rgba(34,34,34,.6);color:var(--txt)}
+.dt .val{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--wh);font-size:.72rem}
+.dt .src{font-family:'JetBrains Mono',monospace;font-size:.5rem;color:var(--dim);letter-spacing:.05em}
+.dt tr:hover td{background:rgba(255,255,255,.015)}
+
+/* Confidence row */
+.conf{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.conf-item{flex:1;min-width:75px;border:1px solid var(--brd);padding:12px;text-align:center}
+.conf-label{font-family:'Barlow Condensed',sans-serif;font-size:.45rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.conf-val{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:600;margin-top:4px}
+
+/* Method note */
+.note{border-left:2px solid var(--dim);padding:12px 16px;font-family:'Barlow',sans-serif;font-size:.72rem;font-weight:300;color:var(--dim);line-height:1.7;letter-spacing:.01em}
+.note strong{color:var(--txt);font-weight:500}.note .hl{color:var(--wh)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">Gotham</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-sub">Intelligence Platform</span>
+  <div class="topbar-r">
+    <span class="topbar-st"><span class="dot dy" id="dapi"></span> API</span>
+    <span class="topbar-st"><span class="dot dy" id="dai"></span> AI Engine</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<div class="cats">
+  <div class="cat ac">All Threats</div><div class="cat">⚔️ Military</div><div class="cat">💰 Economic</div><div class="cat">💻 Cyber</div><div class="cat">💣 Terror</div><div class="cat">🌍 Climate</div><div class="cat">🏥 Health</div><div class="cat">🗳️ Political</div><div class="cat">📦 Supply</div><div class="cat">👥 Migration</div><div class="cat">☢️ Nuclear</div><div class="cat">📡 Disinfo</div><div class="cat">⚡ Energy</div>
+</div>
+
+<div class="input-area">
+  <div class="input-label">Claim / Threat / Question</div>
+  <textarea id="inp" placeholder="Enter any claim, news headline, or threat assessment. GOTHAM will fetch live data from World Bank API, classify the threat type, and generate a full intelligence report."></textarea>
+  <div class="input-btns">
+    <button class="btn btn-main" id="btn" onclick="go()">Analyze</button>
+    <button class="btn btn-ex" onclick="ex(0)">Military</button>
+    <button class="btn btn-ex" onclick="ex(1)">Economic</button>
+    <button class="btn btn-ex" onclick="ex(2)">Energy</button>
+    <button class="btn btn-ex" onclick="ex(3)">Migration</button>
+    <button class="btn btn-ex" onclick="ex(4)">Cyber</button>
+    <button class="btn btn-ex" onclick="ex(5)">Climate</button>
+  </div>
+</div>
+
+<div class="prog" id="pg">
+  <div class="prog-steps">
+    <div class="prog-step" id="p1"><div class="pn">01</div><div class="pl">Classify</div></div>
+    <div class="prog-step" id="p2"><div class="pn">02</div><div class="pl">Live Data</div></div>
+    <div class="prog-step" id="p3"><div class="pn">03</div><div class="pl">AI Analysis</div></div>
+    <div class="prog-step" id="p4"><div class="pn">04</div><div class="pl">Report</div></div>
+  </div>
+  <div class="prog-stat" id="pst">Initializing...</div>
+</div>
+
+<div class="log-sec">
+  <div class="log-tog" onclick="tl()">▸ System Log</div>
+  <div class="log-body" id="log"></div>
+</div>
+
+<div class="result" id="res"></div>
+</div>
+
+<script>
+const EX=[
+  "Polska wydaje na obronność ponad 4% PKB, więcej niż większość krajów NATO",
+  "Inflacja w strefie euro jest pod kontrolą i nie zagraża stabilności finansowej",
+  "Europa jest całkowicie zależna od gazu i nie ma alternatyw energetycznych",
+  "Kryzys migracyjny z Afryki destabilizuje politycznie UE",
+  "Chiny kontrolują globalną produkcję chipów i mogą sparaliżować zachodnią technologię",
+  "Zmiany klimatyczne spowodują masowe migracje z Bliskiego Wschodu w ciągu dekady"
+];
+
+const VIC={true:'✅',false:'❌',partial:'⚖️',nodata:'🔎'};
+const VLB={true:'CONFIRMED BY DATA',false:'NOT CONFIRMED',partial:'PARTIALLY TRUE',nodata:'INSUFFICIENT DATA'};
+const VCL={true:'true',false:'false',partial:'partial',nodata:'nodata'};
+const TLC={LOW:'var(--grn)',MEDIUM:'var(--amb)',HIGH:'var(--red)',CRITICAL:'#ff2020'};
+
+const $=id=>document.getElementById(id);
+function lg(m){const e=$('log');e.innerHTML+=m+'\n';e.scrollTop=e.scrollHeight}
+function tl(){const e=$('log');e.classList.toggle('op');e.previousElementSibling.textContent=e.classList.contains('op')?'▾ System Log':'▸ System Log'}
+function ss(n,t){for(let i=1;i<=4;i++){const e=$('p'+i);e.classList.remove('a','d');if(i<n)e.classList.add('d');if(i===n)e.classList.add('a')}$('pst').textContent=t}
+function ex(i){$('inp').value=EX[i]}
+function fmt(n){if(n==null)return'—';const a=Math.abs(n);if(a>=1e12)return'$'+(n/1e12).toFixed(2)+'T';if(a>=1e9)return'$'+(n/1e9).toFixed(2)+'B';if(a>=1e6)return(n/1e6).toFixed(1)+'M';if(a>=1e3)return(n/1e3).toFixed(1)+'K';return n.toFixed(2)}
+
+document.querySelectorAll('.cat').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('ac'));c.classList.add('ac')}));
+
+// Auto-detect API URL: same domain on Vercel, or localhost
+const API = window.location.hostname === 'localhost' ? 'http://localhost:8000' : '';
+
+async function testAPI(){
+  try{
+    const r=await fetch(API+'/api/health');
+    if(r.ok){$('dapi').className='dot dg';lg(`<span style="color:var(--grn)">✓ Backend: ${API||'same-origin'}</span>`)}
+    else $('dapi').className='dot dr';
+  }catch{$('dapi').className='dot dr';lg(`<span style="color:var(--red)">✗ Backend offline</span>`)}
+}
+
+async function go(){
+  const claim=$('inp').value.trim();if(!claim)return;
+  $('btn').disabled=true;$('res').classList.remove('v');$('res').innerHTML='';
+  $('pg').classList.add('on');$('log').innerHTML='';$('log').classList.add('op');
+  $('log').previousElementSibling.textContent='▾ System Log';
+
+  try{
+    ss(1,'Sending to backend...');
+    lg(`<span style="color:var(--wh)">gotham → "${claim.slice(0,80)}..."</span>`);
+    lg(`<span style="color:var(--cyn)">POST ${API}/api/analyze</span>`);
+
+    ss(2,'Backend fetching live World Bank data...');
+    const t0=Date.now();
+    const r=await fetch(API+'/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({claim})});
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();
+    const ms=Date.now()-t0;
+
+    lg(`<span style="color:var(--grn)">Response: ${ms}ms — ${d.stats.ok} data series fetched</span>`);
+    d.fetch_log?.forEach(f=>{
+      if(f.status==='ok') lg(`<span style="color:var(--grn)">  ✓ ${f.country_name}: ${f.indicator_name} = ${fmt(f.latest_value)} (${f.latest_year})</span>`);
+      else lg(`<span style="color:var(--dim)">  · ${f.country||'?'}/${f.indicator}: ${f.status}</span>`);
+    });
+
+    ss(3,'AI analysis...');
+    if(d.ai&&!d.ai.error){$('dai').className='dot dg';lg(`<span style="color:var(--grn)">AI analysis complete ✓</span>`)}
+    else{$('dai').className='dot dy';lg(`<span style="color:var(--amb)">AI: ${d.ai?.error||'No ANTHROPIC_API_KEY — data-only report'}</span>`)}
+
+    ss(4,'Generating report...');
+    render(d, ms);
+    $('res').classList.add('v');
+    lg(`<span style="color:var(--grn)">Report ready ✓</span>`);
+  }catch(e){
+    lg(`<span style="color:var(--red)">ERROR: ${e.message}</span>`);
+    if(e.message.includes('fetch')) lg(`<span style="color:var(--amb)">TIP: Ensure backend is running</span>`);
+  }
+  $('btn').disabled=false;$('pg').classList.remove('on');
+}
+
+function render(d, ms){
+  const ai=d.ai&&!d.ai.error?d.ai:null;
+  const v=ai?.verdict||'nodata';
+  const tl2=ai?.threat_level||'—';
+  const tlc=TLC[tl2]||'var(--dim)';
+  const conf=ai?.confidence||0;
+
+  let tags=d.threats.map(t=>`<span class="ttag">${t.icon} ${t.label}</span>`).join('');
+  if(tl2!=='—') tags+=`<span class="ttag ttag-threat">⚠ THREAT LEVEL: ${tl2}</span>`;
+
+  let rows=d.data.map(r=>{
+    let ch='—';
+    if(r.change){const p=r.change.pct;ch=`<span style="color:${p>0?'var(--grn)':'var(--red)'};">${p>0?'+':''}${p}%</span> from ${r.change.from_year}`}
+    return`<tr><td>${r.country_name}</td><td>${r.indicator_name}</td><td class="val">${fmt(r.value)}</td><td>${r.year}</td><td style="font-size:.65rem">${ch}</td><td class="src">World Bank</td></tr>`;
+  }).join('');
+
+  $('res').innerHTML=`
+    <div class="verdict">
+      <div class="verdict-ic">${VIC[v]||'📊'}</div>
+      <div class="verdict-body">
+        <h2>${d.claim}</h2>
+        <span class="verdict-badge vb-${VCL[v]||'nodata'}">${VLB[v]||v}</span>
+      </div>
+    </div>
+
+    <div class="threat-tags">${tags}</div>
+
+    ${ai?.summary?`<div class="card"><div class="card-h">Summary</div><div class="card-b"><p>${ai.summary}</p></div></div>`:''}
+
+    <div class="card"><div class="card-h">Live Data — World Bank API</div><div class="card-b">
+      <table class="dt"><thead><tr><th>Entity</th><th>Indicator</th><th>Value</th><th>Year</th><th>Change</th><th>Source</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="6" style="text-align:center;color:var(--dim)">No data available</td></tr>'}</tbody></table>
+    </div></div>
+
+    ${ai?.supporting?`<div class="card"><div class="card-h">✓ Supporting Evidence</div><div class="card-b"><p>${ai.supporting}</p></div></div>`:''}
+    ${ai?.contradicting?`<div class="card"><div class="card-h">✗ Contradicting Evidence</div><div class="card-b"><p>${ai.contradicting}</p></div></div>`:''}
+    ${ai?.missing?`<div class="card"><div class="card-h">⚠ Missing Context</div><div class="card-b"><p>${ai.missing}</p></div></div>`:''}
+    ${ai?.implications?`<div class="card"><div class="card-h">▲ Security Implications</div><div class="card-b"><p>${ai.implications}</p></div></div>`:''}
+
+    <div class="conf">
+      <div class="conf-item"><div class="conf-label">Confidence</div><div class="conf-val" style="color:${conf>70?'var(--grn)':conf>40?'var(--amb)':'var(--red)'}">${conf||'—'}%</div></div>
+      <div class="conf-item"><div class="conf-label">Threat</div><div class="conf-val" style="color:${tlc}">${tl2}</div></div>
+      <div class="conf-item"><div class="conf-label">Entities</div><div class="conf-val" style="color:var(--wh)">${d.stats.countries}</div></div>
+      <div class="conf-item"><div class="conf-label">Live Data</div><div class="conf-val" style="color:var(--wh)">${d.stats.ok}</div></div>
+      <div class="conf-item"><div class="conf-label">Response</div><div class="conf-val" style="color:var(--cyn)">${ms}ms</div></div>
+    </div>
+
+    <div class="note"><strong>Methodology:</strong> Data fetched <span class="hl">live</span> from World Bank API through GOTHAM backend. ${ai?'Analysis by <span class="hl">Claude AI</span>.':''} Timestamp: ${d.meta?.timestamp?.slice(0,19)||'—'}. Cache: ${d.meta?.cached_entries||0} entries. GOTHAM does not take sides — it shows numbers.</div>`;
+}
+
+testAPI();
+</script>
+</body>
+</html>
